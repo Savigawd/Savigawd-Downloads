@@ -112,3 +112,219 @@ jobs:
           grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/search-light.png' "$work/sursh.html"
           echo 'PAGE VERIFIED sursh'
           echo 'All mirrored website downloads and project pages verified.'
+          # Verify remaining desktop releases, Chrome ZIPs, and matching GPL source archives.
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/ZVaulto-Setup-1.3.0.exe' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/ZVaulto-Setup-1.3.0.exe'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/ZVaulto-Portable-1.3.0.exe' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/ZVaulto-Portable-1.3.0.exe'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/ZVaulto-1.3.0-win-x64.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/ZVaulto-1.3.0-win-x64.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/Chessfuly-0.2.0-Setup.exe' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/Chessfuly-0.2.0-Setup.exe'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/Chessitar-v1.5.0-Chrome.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/Chessitar-v1.5.0-Chrome.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/Pivio-v2.0.0-Windows.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/Pivio-v2.0.0-Windows.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/Pivio-v2.0.0-Setup.exe' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/Pivio-v2.0.0-Setup.exe'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/downloads/Pivio-v2.0.0-source.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/downloads/Pivio-v2.0.0-source.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/source/Chessfuly-v0.2.0-source.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/source/Chessfuly-v0.2.0-source.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/source/Chessitar-v1.5.0-source.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/source/Chessitar-v1.5.0-source.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/source/Stockfish-19-source.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/source/Stockfish-19-source.zip'
+          curl -fsSLI --retry 2 --max-time 60 'https://savigawd.com/source/Stockfish-js-v19.0.2-source.zip' > "$work/headers"
+          grep -Eiq '^content-type:.*(application/(zip|octet-stream|x-msdownload|x-zip-compressed|x-msdos-program)|binary/octet-stream)' "$work/headers"
+          echo 'DOWNLOAD RESPONSE VERIFIED https://savigawd.com/source/Stockfish-js-v19.0.2-source.zip'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/pulse/changelog' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/pulse/changelog'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/chessfuly/changelog' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/chessfuly/changelog'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/sursh/release-notes' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/sursh/release-notes'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/dizkora/release-notes' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/dizkora/release-notes'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/dizkora/benchmarks' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/dizkora/benchmarks'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/installia/changelog' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/installia/changelog'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/follens/privacy' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/follens/privacy'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/project-info/chessengine/privacy' > "$work/doc.html"
+          grep -Fq 'Back to project' "$work/doc.html"
+          echo 'DOCUMENT VERIFIED /project-info/chessengine/privacy'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/zvaulto' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Z Vaulto'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/neflo' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Neflo'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/pulse' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Pulse'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/chessfuly' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Chessfuly'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/sursh' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Sursh'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/dizkora' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Dizkora'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/installia' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Installia'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/follens' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Follens'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/chessengine' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Chessitar'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/sontro' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Sontro'
+          curl -fsSL --retry 2 --max-time 45 'https://savigawd.com/pivio' > "$work/page.html"
+          python3 - "$work/page.html" <<'PY'
+          import sys
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      for key, value in attrs:
+                          if key == 'href' and value and urlsplit(value).hostname in ('github.com', 'www.github.com'):
+                              raise SystemExit('Unexpected visible GitHub link: ' + value)
+          Links().feed(open(sys.argv[1], encoding='utf-8').read())
+          PY
+          echo 'NO GITHUB LINKS VERIFIED Pivio'
+          echo 'ALL ELEVEN PROJECT PAGES AND PUBLIC DOWNLOAD ROUTES VERIFIED.'
