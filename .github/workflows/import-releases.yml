@@ -1,0 +1,147 @@
+name: Import existing published releases
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-releases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy public previews and verify release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          fetch_public() {
+            local src="$1" dst="$2"
+            mkdir -p "$(dirname "$dst")"
+            curl --fail --location --silent --show-error --retry 3 --retry-all-errors "$src" --output "$dst"
+            test -s "$dst"
+          }
+          copy_media() {
+            fetch_public "$1" "$2"
+            case "$(file --brief --mime-type "$2")" in image/*) ;; *) echo "Invalid image: $2" >&2; exit 1;; esac
+          }
+          copy_doc() {
+            fetch_public "$1" "$2"
+            case "$(file --brief --mime-type "$2")" in text/*|application/octet-stream) ;; *) echo "Unexpected documentation: $2" >&2; exit 1;; esac
+          }
+          mirror_release() {
+            local repo="$1" oldtag="$2" newtag="$3" title="$4" page="$5"; shift 5
+            local dir="$work/$newtag" original_json="$work/$newtag-original.json" published_json="$work/$newtag-published.json"
+            mkdir -p "$dir"
+            curl --fail --location --silent --show-error --retry 3 --retry-all-errors "https://api.github.com/repos/Savigawd/$repo/releases/tags/$oldtag" --output "$original_json"
+            local file expected actual uploaded
+            for file in "$@"; do
+              jq -e --arg name "$file" '.assets | any(.name == $name)' "$original_json" >/dev/null
+              fetch_public "https://github.com/Savigawd/$repo/releases/download/$oldtag/$file" "$dir/$file"
+              expected="$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .digest // empty' "$original_json")"
+              actual="$(sha256sum "$dir/$file" | cut -d' ' -f1)"
+              if [ -n "$expected" ]; then test "$expected" = "sha256:$actual"; fi
+              test "$(stat -c '%s' "$dir/$file")" = "$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .size' "$original_json")"
+              printf '%s  %s
+          ' "$actual" "$file" >>"$dir/SHA256SUMS.txt"
+            done
+            printf 'Official %s release.
+          
+          Download and installation information: https://savigawd.com/%s
+          
+          The files below are byte-for-byte copies of the published %s release assets. SHA-256 checksums are provided.
+          ' "$title" "$page" "$oldtag" > "$work/$newtag-notes.md"
+            if gh release view "$newtag" >/dev/null 2>&1; then
+              echo "Release already exists: $newtag; validating files."
+            else
+              local assets=(); for file in "$@"; do assets+=("$dir/$file"); done
+              gh release create "$newtag" "${assets[@]}" "$dir/SHA256SUMS.txt" --title "$title $oldtag" --notes-file "$work/$newtag-notes.md" --target main --latest=false
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$newtag" > "$published_json"
+            for file in "$@"; do
+              actual="$(sha256sum "$dir/$file" | cut -d' ' -f1)"
+              uploaded="$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .digest // empty' "$published_json")"
+              test "$(stat -c '%s' "$dir/$file")" = "$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .size' "$published_json")"
+              if [ -n "$uploaded" ]; then test "$uploaded" = "sha256:$actual"; else
+                fetch_public "https://github.com/$GITHUB_REPOSITORY/releases/download/$newtag/$file" "$work/check-$file"
+                test "$actual" = "$(sha256sum "$work/check-$file" | cut -d' ' -f1)"
+                rm "$work/check-$file"
+              fi
+              echo "VERIFIED $newtag/$file $actual"
+            done
+          }
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/github-preview.png' 'previews/neflo/github-preview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/applications.png' 'previews/neflo/screenshots/applications.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/overview.png' 'previews/neflo/screenshots/overview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/gaming.png' 'previews/neflo/screenshots/gaming.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/statistics.png' 'previews/neflo/screenshots/statistics.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/connections.png' 'previews/neflo/screenshots/connections.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/rules.png' 'previews/neflo/screenshots/rules.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/settings.png' 'previews/neflo/screenshots/settings.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Neflo/main/docs/screenshots/diagnostics.png' 'previews/neflo/screenshots/diagnostics.png'
+          copy_doc 'https://raw.githubusercontent.com/Savigawd/Follens/main/PRIVACY.md' 'documentation/follens/PRIVACY.md'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/github-preview.png' 'previews/pulse/github-preview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/screenshots/preview.png' 'previews/pulse/screenshots/preview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/screenshots/spotify.png' 'previews/pulse/screenshots/spotify.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/screenshots/queue.png' 'previews/pulse/screenshots/queue.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/screenshots/library.png' 'previews/pulse/screenshots/library.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/screenshots/playlist.png' 'previews/pulse/screenshots/playlist.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Pulse/main/docs/screenshots/settings.png' 'previews/pulse/screenshots/settings.png'
+          copy_doc 'https://raw.githubusercontent.com/Savigawd/Pulse/main/CHANGELOG.md' 'documentation/pulse/CHANGELOG.md'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/github-preview.png' 'previews/installia/github-preview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/screenshots/overview-dark.png' 'previews/installia/screenshots/overview-dark.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/screenshots/flow-reinstall-review-dark.png' 'previews/installia/screenshots/flow-reinstall-review-dark.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/screenshots/backup-dark.png' 'previews/installia/screenshots/backup-dark.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/screenshots/recovery-dark.png' 'previews/installia/screenshots/recovery-dark.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/screenshots/library-dark.png' 'previews/installia/screenshots/library-dark.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/installia/main/docs/screenshots/gaming-light.png' 'previews/installia/screenshots/gaming-light.png'
+          copy_doc 'https://raw.githubusercontent.com/Savigawd/installia/main/CHANGELOG.md' 'documentation/installia/CHANGELOG.md'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/github-preview.png' 'previews/dizkora/github-preview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/screenshots/explorer.png' 'previews/dizkora/screenshots/explorer.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/screenshots/insights.png' 'previews/dizkora/screenshots/insights.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/screenshots/duplicates.png' 'previews/dizkora/screenshots/duplicates.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/screenshots/search.png' 'previews/dizkora/screenshots/search.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/screenshots/history.png' 'previews/dizkora/screenshots/history.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/screenshots/explorer-light.png' 'previews/dizkora/screenshots/explorer-light.png'
+          copy_doc 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/RELEASE_NOTES.md' 'documentation/dizkora/RELEASE_NOTES.md'
+          copy_doc 'https://raw.githubusercontent.com/Savigawd/Dizkora/main/docs/BENCHMARKS.md' 'documentation/dizkora/docs/BENCHMARKS.md'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/github-preview.png' 'previews/sursh/github-preview.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/app-home.png' 'previews/sursh/screenshots/app-home.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/launcher.png' 'previews/sursh/screenshots/launcher.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/search.png' 'previews/sursh/screenshots/search.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/ask.png' 'previews/sursh/screenshots/ask.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/visual.png' 'previews/sursh/screenshots/visual.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/similar.png' 'previews/sursh/screenshots/similar.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/app-settings.png' 'previews/sursh/screenshots/app-settings.png'
+          copy_media 'https://raw.githubusercontent.com/Savigawd/Sursh/main/docs/screenshots/search-light.png' 'previews/sursh/screenshots/search-light.png'
+          copy_doc 'https://raw.githubusercontent.com/Savigawd/Sursh/main/RELEASE_NOTES.md' 'documentation/sursh/RELEASE_NOTES.md'
+          cat > README.md <<'README_END'
+          # Savigawd Downloads
+          
+          Official application release files, previews and public documentation. Visit [Savigawd.com](https://savigawd.com) for full project pages and installation instructions.
+          
+          | Project | Downloads |
+          | --- | --- |
+          | [Neflo](https://savigawd.com/neflo) | [v1.0.0](https://github.com/Savigawd/Savigawd-Downloads/releases/tag/neflo-v1.0.0) |
+          | [Follens](https://savigawd.com/follens) | [v1.8.0](https://github.com/Savigawd/Savigawd-Downloads/releases/tag/follens-v1.8.0) |
+          | [Pulse](https://savigawd.com/pulse) | [v1.0.0](https://github.com/Savigawd/Savigawd-Downloads/releases/tag/pulse-v1.0.0) |
+          | [Installia](https://savigawd.com/installia) | [v1.0.0](https://github.com/Savigawd/Savigawd-Downloads/releases/tag/installia-v1.0.0) |
+          | [Dizkora](https://savigawd.com/dizkora) | [v1.0.0](https://github.com/Savigawd/Savigawd-Downloads/releases/tag/dizkora-v1.0.0) |
+          | [Sursh](https://savigawd.com/sursh) | [v1.0.0](https://github.com/Savigawd/Savigawd-Downloads/releases/tag/sursh-v1.0.0) |
+          
+          For support, email contact@savigawd.com. Compiled applications and extension packages are distributed as release assets. Licenses and notices shipped with the original packages remain applicable.
+          README_END
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md previews documentation
+          if ! git diff --cached --quiet; then git commit -m "Add official project previews and public documentation"; git push origin HEAD:main; fi
+          mirror_release 'Neflo' 'v1.0.0' 'neflo-v1.0.0' 'Neflo' 'neflo' 'Neflo-1.0.0-Setup.exe' 'Neflo-1.0.0-win-x64.zip' 'Neflo-1.0.0-Portable-win-x64.zip'
+          mirror_release 'Follens' 'v1.8.0' 'follens-v1.8.0' 'Follens' 'follens' 'Follens-v1.8.0-Chrome.zip'
+          mirror_release 'Pulse' 'v1.0.0' 'pulse-v1.0.0' 'Pulse' 'pulse' 'Pulse-1.0.0-setup.exe' 'Pulse-1.0.0-portable.exe'
+          mirror_release 'installia' 'v1.0.0' 'installia-v1.0.0' 'Installia' 'installia' 'Installia-Setup-1.0.0.exe' 'Installia-Portable-1.0.0.exe' 'Installia-1.0.0-win-x64.zip'
+          mirror_release 'Dizkora' 'v1.0.0' 'dizkora-v1.0.0' 'Dizkora' 'dizkora' 'Dizkora-Setup-1.0.0.exe' 'Dizkora-Portable-1.0.0.exe' 'Dizkora-1.0.0-win-x64.zip'
+          mirror_release 'Sursh' 'v1.0.0' 'sursh-v1.0.0' 'Sursh' 'sursh' 'Sursh-Setup-1.0.0.exe' 'Sursh-Portable-1.0.0.exe' 'Sursh-1.0.0-win-x64.zip'
+          echo "All original release assets copied and verified."
+          
