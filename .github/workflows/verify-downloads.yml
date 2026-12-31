@@ -1,0 +1,114 @@
+name: Verify website downloads
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Compare website downloads against original SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          check() {
+            local name="$1" expected="$2"
+            curl -fsSL --retry 2 --max-time 180 "https://savigawd.com/downloads/$name" -o "$work/$name"
+            local actual=$(sha256sum "$work/$name" | cut -d' ' -f1)
+            test "$actual" = "$expected" || { echo "CHECKSUM MISMATCH $name"; return 1; }
+            echo "WEBSITE VERIFIED $name $actual"
+            rm "$work/$name"
+          }
+          export -f check
+          export work
+          cat <<'CHECKS' | xargs -P 4 -n 2 bash -c 'check "$0" "$1"'
+          Neflo-1.0.0-Setup.exe b5c155c1eaf222f343d28d70c03f91846ff8d5a3bef5dea818bc5aeca0a63447
+          Neflo-1.0.0-win-x64.zip 73e36190e1e59df4c44bba97c0e5835f25da388daa889515f1dcd08c816aa584
+          Neflo-1.0.0-Portable-win-x64.zip 7bd743540cd272b459b8e73cf3ddae1d0035304f128565d1882fdc2254666969
+          Follens-v1.8.0-Chrome.zip 82bfb00817642b1b18a95060b4efc3f3aed907b438e443ae7992caa851986c89
+          Pulse-1.0.0-setup.exe 534c64d48534b52c007f1a3b6d9c7885f92d194555068bf3f5331a5b626348e3
+          Pulse-1.0.0-portable.exe 3cac67ea4e70607f1544b197b0660a4d0b30e7f795607d24089f4613b5474c2a
+          Installia-Setup-1.0.0.exe 8600d0f12e05a4ea378fb86155efc64a3548bd9235c7eaa290f74566e587bba3
+          Installia-Portable-1.0.0.exe 7288dc002362136b5453cbac20d1f4c8270099b5690141adc1b98bd0c920d233
+          Installia-1.0.0-win-x64.zip 6a7542fe5e7e0d298defd9641949dcc812a37d5941436c945c88125177a88ec6
+          Dizkora-Setup-1.0.0.exe 0cca24799423290a37b3a7c9a67fb8d0ee89ca5cd22ea60a19fdb2961cb0a248
+          Dizkora-Portable-1.0.0.exe 863d17e23c5b86859e0fc732ff0783660ad7eccef4411718aa46adc7a17a3336
+          Dizkora-1.0.0-win-x64.zip 51a6d7da44fcdc44a640c381afa8990739bef8d933ed995f89c93d2e45313e11
+          Sursh-Setup-1.0.0.exe 7e275dc4634da0802a69c1b35a8536895ba63fb2163001185eac2c781a148c06
+          Sursh-Portable-1.0.0.exe 553f9a1013dd0fe768f0ce6fd1e89a815f4fc7f0b68e9aef9d8b87f4e6a1c361
+          Sursh-1.0.0-win-x64.zip 93aec2023794e39bed18256fc897868b38402f573ceb70c155d09279a038cf96
+          CHECKS
+          curl -fsSL --retry 2 --max-time 60 https://savigawd.com/downloads/Sontro-v2.0.0-Windows.zip -o "$work/sontro.zip"
+          unzip -tq "$work/sontro.zip"
+          echo 'WEBSITE VERIFIED Sontro portable ZIP'
+          curl -fsSL --retry 2 https://savigawd.com/neflo -o "$work/neflo.html"
+          grep -Fq '/downloads/Neflo-1.0.0-Setup.exe' "$work/neflo.html"
+          grep -Fq '/downloads/Neflo-1.0.0-win-x64.zip' "$work/neflo.html"
+          grep -Fq '/downloads/Neflo-1.0.0-Portable-win-x64.zip' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/github-preview.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/applications.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/overview.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/gaming.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/statistics.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/connections.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/rules.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/settings.png' "$work/neflo.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/neflo/screenshots/diagnostics.png' "$work/neflo.html"
+          echo 'PAGE VERIFIED neflo'
+          curl -fsSL --retry 2 https://savigawd.com/follens -o "$work/follens.html"
+          grep -Fq '/downloads/Follens-v1.8.0-Chrome.zip' "$work/follens.html"
+          
+          echo 'PAGE VERIFIED follens'
+          curl -fsSL --retry 2 https://savigawd.com/pulse -o "$work/pulse.html"
+          grep -Fq '/downloads/Pulse-1.0.0-setup.exe' "$work/pulse.html"
+          grep -Fq '/downloads/Pulse-1.0.0-portable.exe' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/github-preview.png' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/screenshots/preview.png' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/screenshots/spotify.png' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/screenshots/queue.png' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/screenshots/library.png' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/screenshots/playlist.png' "$work/pulse.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/pulse/screenshots/settings.png' "$work/pulse.html"
+          echo 'PAGE VERIFIED pulse'
+          curl -fsSL --retry 2 https://savigawd.com/installia -o "$work/installia.html"
+          grep -Fq '/downloads/Installia-Setup-1.0.0.exe' "$work/installia.html"
+          grep -Fq '/downloads/Installia-Portable-1.0.0.exe' "$work/installia.html"
+          grep -Fq '/downloads/Installia-1.0.0-win-x64.zip' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/github-preview.png' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/screenshots/overview-dark.png' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/screenshots/flow-reinstall-review-dark.png' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/screenshots/backup-dark.png' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/screenshots/recovery-dark.png' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/screenshots/library-dark.png' "$work/installia.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/installia/screenshots/gaming-light.png' "$work/installia.html"
+          echo 'PAGE VERIFIED installia'
+          curl -fsSL --retry 2 https://savigawd.com/dizkora -o "$work/dizkora.html"
+          grep -Fq '/downloads/Dizkora-Setup-1.0.0.exe' "$work/dizkora.html"
+          grep -Fq '/downloads/Dizkora-Portable-1.0.0.exe' "$work/dizkora.html"
+          grep -Fq '/downloads/Dizkora-1.0.0-win-x64.zip' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/github-preview.png' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/screenshots/explorer.png' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/screenshots/insights.png' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/screenshots/duplicates.png' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/screenshots/search.png' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/screenshots/history.png' "$work/dizkora.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/dizkora/screenshots/explorer-light.png' "$work/dizkora.html"
+          echo 'PAGE VERIFIED dizkora'
+          curl -fsSL --retry 2 https://savigawd.com/sursh -o "$work/sursh.html"
+          grep -Fq '/downloads/Sursh-Setup-1.0.0.exe' "$work/sursh.html"
+          grep -Fq '/downloads/Sursh-Portable-1.0.0.exe' "$work/sursh.html"
+          grep -Fq '/downloads/Sursh-1.0.0-win-x64.zip' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/github-preview.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/app-home.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/launcher.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/search.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/ask.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/visual.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/similar.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/app-settings.png' "$work/sursh.html"
+          grep -Fq 'https://raw.githubusercontent.com/Savigawd/Savigawd-Downloads/main/previews/sursh/screenshots/search-light.png' "$work/sursh.html"
+          echo 'PAGE VERIFIED sursh'
+          echo 'All mirrored website downloads and project pages verified.'
