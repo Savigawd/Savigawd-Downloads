@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (1 January 2027)
+
+- **Stories**: Instagram stories and highlights, and Facebook stories. Opening one story lists all of that person's current stories, so you can pick which photos and videos to save. Needs your browser sign-in (Settings → Accounts), because both sites only show stories to signed-in people.
+- **TikTok story links** open as the TikTok video they are.
+- **Spotify playlists over 100 songs**: Spotify's public player stops at 100, so Pulse now explains how to bring the rest: in the Spotify app, click any song, press Ctrl+A then Ctrl+C, and paste. You can now paste up to 2,000 links at once (was 200).
+- Discord and Instagram links in the bottom-left corner, next to "by Savigawd".
+
 ## 1.1.0 (31 December 2026)
 
 - **Spotify playlists and albums** open as a list of songs: pick the ones you want and each one downloads as the full song, matched on YouTube and tagged with Spotify's details. (Spotify's public player lists up to 100 songs of a playlist.)
