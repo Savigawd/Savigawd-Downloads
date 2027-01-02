@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- New logo, "Saved play", on the app, taskbar, desktop shortcut and browser helper.
+- Your own categories for shows and movies, with library filters.
+- Seasons can be marked watched once, twice or as often as you like.
+- White theme: black and white, with artwork in colour.
+- Helvetica-style lettering (TeX Gyre Heros) and no text smaller than 13px.
+- Fixed: the show banner no longer moves when you open a menu.
+
 ## 1.0.0
 
 First release of **Watchitz**, a Windows desktop app.
